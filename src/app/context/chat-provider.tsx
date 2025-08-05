@@ -5,7 +5,6 @@ import {
   useCallback,
 } from "react";
 import { ChatContext } from "./chat-context";
-import { useNavigate } from "react-router-dom";
 import {
   type ChatMessage,
   type CurriculumChat,
@@ -13,7 +12,6 @@ import {
   type Topic,
   type Model,
 } from "../types";
-import type { ChatContextType } from "./types";
 import { sampleData } from "../sample-data";
 
 type ChatProviderProps = {
@@ -21,7 +19,7 @@ type ChatProviderProps = {
 };
 
 const ChatProvider = ({ children }: ChatProviderProps) => {
-  const navigate = useNavigate();
+
   const [curriculumChats, setCurriculumChats] = useState<CurriculumChat[]>(
     sampleData.curriculumChats
   );
@@ -33,23 +31,48 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
     { id: 4, name: "Anatomy" },
   ]);
 
-  const [references] = useState<Reference[]>([
-    {
-      id: 1,
-      title: "Foundations of Cardiology",
-      authors: "Dr. A. Smith, Dr. B. Johnson",
-      journal: "Cardio Journal",
-      year: 2022,
-      doi: "10.1001/cj.2022.001",
-    },
-    {
-      id: 2,
-      title: "Neuropharmacology Essentials",
-      authors: "Dr. C. Lee",
-      year: 2023,
-      link: "https://neuropharma.edu/resources",
-    },
-  ]);
+  const [referencesByTopic] = useState<Record<number, Reference[]>>({
+    1: [
+      {
+        id: 1,
+        title: "Foundations of Cardiology",
+        authors: "Dr. A. Smith, Dr. B. Johnson",
+        journal: "Cardio Journal",
+        year: 2022,
+        doi: "10.1001/cj.2022.001",
+      },
+    ],
+    2: [
+      {
+        id: 2,
+        title: "Neuropharmacology Essentials",
+        authors: "Dr. C. Lee",
+        year: 2023,
+        link: "https://neuropharma.edu/resources",
+      },
+    ],
+    3: [
+      {
+        id: 3,
+        title: "Neurological Studies",
+        authors: "Dr. Neuro",
+        journal: "Neuro Journal",
+        year: 2021,
+        doi: "10.2001/nj.2021.003",
+      },
+    ],
+    4: [
+      {
+        id: 4,
+        title: "Anatomy Basics",
+        authors: "Dr. Anatomy",
+        journal: "Anatomy Today",
+        year: 2020,
+        link: "https://anatomy.example.com",
+      },
+    ],
+  });
+
   const [models] = useState<Model[]>([
     {
       name: "General Medical Consultation",
@@ -74,7 +97,6 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
   const [aiLoading, setAILoading] = useState<boolean>(false);
   const [isMessagePlaying, setIsMessagePlaying] = useState<boolean>(false);
   const [openHistory, setOpenHistory] = useState<boolean>(false);
-
   const [openLiterature, setOpenLiterature] = useState<boolean>(false);
 
   const simulateAPI = (timeout: number = 1000, callback: () => void) => {
@@ -154,13 +176,11 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
         for (const [index, message] of chatMessages.messages.entries()) {
           const isAI = message.role === "ai";
 
-          if (!isAI && index !== 0) {
-            await new Promise((resolve) => setTimeout(resolve, 1000));
-          }
-
+          if (!isAI && index !== 0)
+            await new Promise((r) => setTimeout(r, 1000));
           if (isAI) {
             setAILoading(true);
-            await new Promise((resolve) => setTimeout(resolve, 2000));
+            await new Promise((r) => setTimeout(r, 2000));
             setAILoading(false);
           }
           await typeMessage(message.content, chatId, message);
@@ -196,8 +216,6 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
         return chat;
       })
     );
-
-    // Simulate AI response
     simulateAPI(2000, async () => {
       await typeMessage(
         "I understand your query. Let me help you with that.",
@@ -212,34 +230,24 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
     });
   };
 
-  const handleOpenHistory = () => {
-    setOpenHistory(!openHistory);
-  };
-
-  const handleOpenLiterature = () => {
-    setOpenLiterature((prev) => !prev);
-  };
-
   return (
     <ChatContext.Provider
-      value={
-        {
-          setTopic,
-          topic,
-          topics,
-          handleOpenHistory,
-          references,
-          openHistory,
-          openLiterature,
-          handleOpenLiterature,
-          curriculumChats,
-          handleMessageSend,
-          aiLoading,
-          models,
-          isMessagePlaying,
-          playMessages,
-        } as ChatContextType
-      }
+      value={{
+        setTopic,
+        topic,
+        topics,
+        openHistory,
+        handleOpenHistory: () => setOpenHistory((prev) => !prev),
+        openLiterature,
+        handleOpenLiterature: () => setOpenLiterature((prev) => !prev),
+        curriculumChats,
+        handleMessageSend,
+        aiLoading,
+        isMessagePlaying,
+        playMessages,
+        models,
+        referencesByTopic,
+      }}
     >
       {children}
     </ChatContext.Provider>

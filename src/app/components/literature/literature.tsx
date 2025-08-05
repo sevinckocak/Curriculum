@@ -1,34 +1,29 @@
 import { useState, useMemo } from "react";
 import { useChatContext } from "../../context/chat-context";
-import { XMarkIcon } from "@heroicons/react/24/solid";
-import { Button } from "@headlessui/react";
 import clsx from "clsx";
+import { useParams } from "react-router-dom";
 
 const Literature = () => {
-  const { references, openLiterature, handleOpenLiterature } = useChatContext();
   const [search, setSearch] = useState("");
+  const { referencesByTopic } = useChatContext();
+  const { id } = useParams();
+  const topicId = Number(id);
 
   const filteredReferences = useMemo(() => {
+    const references = referencesByTopic[topicId] || [];
     return references.filter((ref) =>
       ref.title.toLowerCase().includes(search.toLowerCase())
     );
-  }, [search, references]);
+  }, [search, referencesByTopic, topicId]);
 
   return (
     <aside
       className={clsx(
-        "h-screen bg-zinc-900 text-white p-4 transition-all duration-300 ease-in-out border-l border-zinc-700",
-        openLiterature ? "w-80" : "w-0 overflow-hidden"
+        "h-screen bg-zinc-900 text-white p-4 border-l border-zinc-700 w-80"
       )}
     >
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-bold text-zinc-100">Kaynaklar</h2>
-        <Button
-          onClick={handleOpenLiterature}
-          className="p-2 rounded-full text-zinc-400 hover:text-white hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors duration-200"
-        >
-          <XMarkIcon className="h-6 w-6" />
-        </Button>
+        <h2 className="text-xl font-bold text-zinc-100">Literature</h2>
       </div>
 
       <input
@@ -42,7 +37,7 @@ const Literature = () => {
       {filteredReferences.length === 0 ? (
         <p className="text-zinc-500 text-center mt-8">Kaynak bulunamadı.</p>
       ) : (
-        <div className="space-y-4 max-h-[calc(100vh-14rem)] overflow-y-auto custom-scrollbar">
+        <div className="space-y-4 max-h-[calc(100vh-10rem)] overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-transparent hover:scrollbar-thumb-zinc-600">
           {filteredReferences.map((ref) => (
             <div key={ref.id} className="p-4 bg-zinc-800 rounded-xl shadow-md border border-zinc-700">
               <h3 className="font-semibold text-zinc-100 leading-tight mb-1">{ref.title}</h3>
@@ -76,24 +71,6 @@ const Literature = () => {
           ))}
         </div>
       )}
-      
-      {/* Custom scrollbar CSS */}
-      <style>{`
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 8px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background-color: #52525B;
-          border-radius: 4px;
-          border: 2px solid #18181B;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background-color: #71717A;
-        }
-      `}</style>
     </aside>
   );
 };

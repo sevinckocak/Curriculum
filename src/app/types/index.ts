@@ -28,7 +28,7 @@ export type Reference = {
   journal?: string;
   year?: number;
   doi?: string;
-  link?: string; // PDF ya da web link
+  link?: string;
 };
 
 export interface Module {

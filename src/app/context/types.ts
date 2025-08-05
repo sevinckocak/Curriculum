@@ -2,7 +2,6 @@ import type { CurriculumChat, Model, Reference, Topic } from "../types";
 
 export type ChatContextType = {
   topics: Topic[];
-  references: Reference[];
   topic: Topic | undefined;
   setTopic: (topic: Topic) => void;
 
@@ -19,4 +18,5 @@ export type ChatContextType = {
   isMessagePlaying: boolean;
   playMessages: (chatId: number) => void;
   models: Model[];
+  referencesByTopic: Record<number, Reference[]>;
 };
