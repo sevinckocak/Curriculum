@@ -3,6 +3,7 @@ import {
   type ReactNode,
   type ReactElement,
   useCallback,
+  useEffect, 
 } from "react";
 import { ChatContext } from "./chat-context";
 import {
@@ -19,6 +20,25 @@ type ChatProviderProps = {
 };
 
 const ChatProvider = ({ children }: ChatProviderProps) => {
+  const [topic, setTopic] = useState<Topic | undefined>(() => {
+    try {
+      const savedTopic = localStorage.getItem("currentTopic");
+      if (savedTopic) {
+        return JSON.parse(savedTopic) as Topic;
+      }
+    } catch (error) {
+      console.error("Failed to parse topic from localStorage", error);
+    }
+    return undefined;
+  });
+
+  useEffect(() => {
+    if (topic) {
+      localStorage.setItem("currentTopic", JSON.stringify(topic));
+    } else {
+      localStorage.removeItem("currentTopic");
+    }
+  }, [topic]);
 
   const [curriculumChats, setCurriculumChats] = useState<CurriculumChat[]>(
     sampleData.curriculumChats
@@ -93,7 +113,6 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
     { name: "Pediatric Care", desc: "Specialized in child healthcare" },
   ]);
 
-  const [topic, setTopic] = useState<Topic>();
   const [aiLoading, setAILoading] = useState<boolean>(false);
   const [isMessagePlaying, setIsMessagePlaying] = useState<boolean>(false);
   const [openHistory, setOpenHistory] = useState<boolean>(false);

@@ -66,7 +66,7 @@ const ChatInput = () => {
   };
 
   return (
-    <div className="w-full **bg-gradient-to-r from-blue-800 via-indigo-900 to-blue-900** p-4 rounded-t-xl flex flex-col">
+    <div className="w-full bg-gradient-to-r from-blue-800 via-indigo-900 to-blue-900 p-5 rounded-t-xl flex flex-col shadow-lg">
       {/* Main textarea container */}
       <div className="relative flex-grow">
         <ResizableTextarea
@@ -154,7 +154,7 @@ const ChatInput = () => {
       </div>
 
       {/* Bottom bar */}
-      <div className="flex justify-between items-center mt-4 text-sm text-zinc-400">
+      <div className="flex justify-between items-center mt-4 text-sm text-indigo-300">
         <div>Using {selectedModel?.name ?? "Default Model"}</div>
         <div>Use shift + return for new line</div>
       </div>
