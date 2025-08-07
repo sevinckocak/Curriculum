@@ -2,31 +2,25 @@ import { useChatContext } from "../../context/chat-context";
 import clsx from "clsx";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
-
 const HistoryPanel = () => {
-  const { curriculumChats, topics } = useChatContext();
-
-  const chatsByTopic = topics.map((t) => ({
+  const { curriculumChats, topics, selectedTopicIds } = useChatContext();
+  const selectedTopics = topics.filter((t) => selectedTopicIds.includes(t.id));
+  const chatsByTopic = selectedTopics.map((t) => ({
     topic: t,
     chats: curriculumChats.filter((chat) => chat.topic.id === t.id),
   }));
-
+  const hasChats = chatsByTopic.some((t) => t.chats.length > 0);
   return (
     <aside
       className={clsx(
         "h-screen bg-zinc-900 text-white shadow-xl transition-all duration-300 ease-in-out border-r border-zinc-700 w-1/4"
       )}
     >
-      <div className="flex justify-between items-center px-4 pt-4 pb-7 border-b border-zinc-700">
+      <div className="flex justify-between items-center px-4 pt-4 pb-8 border-b border-zinc-700">
         <h2 className="text-xl font-bold text-zinc-100">History</h2>
       </div>
-
       <div className="p-4 overflow-y-auto h-[calc(100vh-4rem)] space-y-6">
-        {chatsByTopic.every((t) => t.chats.length === 0) ? (
-          <p className="text-zinc-500 text-center mt-8">
-            Henüz hiçbir konuya ait geçmiş sohbetiniz bulunmuyor.
-          </p>
-        ) : (
+        {hasChats ? (
           chatsByTopic.map(({ topic, chats }) =>
             chats.length > 0 ? (
               <div key={topic.id}>
@@ -57,10 +51,13 @@ const HistoryPanel = () => {
               </div>
             ) : null
           )
+        ) : (
+          <p className="text-zinc-500 text-center mt-8">
+            Henüz hiçbir konuya ait geçmiş sohbetiniz bulunmuyor.
+          </p>
         )}
       </div>
     </aside>
   );
 };
-
 export default HistoryPanel;

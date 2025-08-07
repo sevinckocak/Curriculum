@@ -14,11 +14,9 @@ import {
   type Model,
 } from "../types";
 import { sampleData } from "../sample-data";
-
 type ChatProviderProps = {
   children: ReactNode | ReactElement;
 };
-
 const ChatProvider = ({ children }: ChatProviderProps) => {
   const [topic, setTopic] = useState<Topic | undefined>(() => {
     try {
@@ -31,26 +29,30 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
     }
     return undefined;
   });
-
+  const [selectedTopicIds, setSelectedTopicIds] = useState<number[]>([]);
   useEffect(() => {
     if (topic) {
       localStorage.setItem("currentTopic", JSON.stringify(topic));
+      setSelectedTopicIds((prevIds) => {
+        if (!prevIds.includes(topic.id)) {
+          return [...prevIds, topic.id];
+        }
+        return prevIds;
+      });
     } else {
       localStorage.removeItem("currentTopic");
+      setSelectedTopicIds([]);
     }
   }, [topic]);
-
   const [curriculumChats, setCurriculumChats] = useState<CurriculumChat[]>(
     sampleData.curriculumChats
   );
-
   const [topics] = useState<Topic[]>([
     { id: 1, name: "Cardiology" },
     { id: 2, name: "Pharmacology" },
     { id: 3, name: "Neurology" },
     { id: 4, name: "Anatomy" },
   ]);
-
   const [referencesByTopic] = useState<Record<number, Reference[]>>({
     1: [
       {
@@ -92,7 +94,6 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
       },
     ],
   });
-
   const [models] = useState<Model[]>([
     {
       name: "General Medical Consultation",
@@ -112,12 +113,10 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
     },
     { name: "Pediatric Care", desc: "Specialized in child healthcare" },
   ]);
-
   const [aiLoading, setAILoading] = useState<boolean>(false);
   const [isMessagePlaying, setIsMessagePlaying] = useState<boolean>(false);
   const [openHistory, setOpenHistory] = useState<boolean>(false);
   const [openLiterature, setOpenLiterature] = useState<boolean>(false);
-
   const simulateAPI = (timeout: number = 1000, callback: () => void) => {
     setAILoading(true);
     setTimeout(() => {
@@ -125,25 +124,21 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
       callback();
     }, timeout);
   };
-
   const addOrUpdateMessage = useCallback(
     (chatId: number, message: ChatMessage, currentText: string) => {
       setCurriculumChats((currentChats) => {
         const chat = currentChats.find((c) => c.id === chatId);
         if (!chat) return currentChats;
-
         const messageIndex = chat.messages.findIndex(
           (m) => m.id === message.id
         );
         const updatedMessage = { ...message, content: currentText };
-
         const updatedMessages =
           messageIndex === -1
             ? [...chat.messages, updatedMessage]
             : chat.messages.map((m) =>
                 m.id === message.id ? updatedMessage : m
               );
-
         return currentChats.map((c) =>
           c.id === chatId
             ? { ...c, messages: updatedMessages, updatedAt: new Date() }
@@ -153,7 +148,6 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
     },
     []
   );
-
   const typeMessage = useCallback(
     async (
       text: string,
@@ -165,10 +159,8 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
         addOrUpdateMessage(chatId, message, text);
         return text;
       }
-
       const chars = text.split("");
       let currentText = "";
-
       for (const char of chars) {
         currentText += char;
         await new Promise<void>((resolve) => {
@@ -176,12 +168,10 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
           setTimeout(resolve, speed);
         });
       }
-
       return text;
     },
     [addOrUpdateMessage]
   );
-
   const playMessages = useCallback(
     async (chatId: number) => {
       try {
@@ -189,12 +179,9 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
         const chatMessages = sampleData.chatMessages.find(
           (item) => item.id === chatId
         );
-
         if (!chatMessages) return;
-
         for (const [index, message] of chatMessages.messages.entries()) {
           const isAI = message.role === "ai";
-
           if (!isAI && index !== 0)
             await new Promise((r) => setTimeout(r, 1000));
           if (isAI) {
@@ -213,7 +200,6 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
     },
     [typeMessage]
   );
-
   const handleMessageSend = (chatId: string, content: string) => {
     setCurriculumChats((currentChats) =>
       currentChats.map((chat) => {
@@ -248,7 +234,6 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
       );
     });
   };
-
   return (
     <ChatContext.Provider
       value={{
@@ -266,11 +251,12 @@ const ChatProvider = ({ children }: ChatProviderProps) => {
         playMessages,
         models,
         referencesByTopic,
+        selectedTopicIds,
+        setSelectedTopicIds,
       }}
     >
       {children}
     </ChatContext.Provider>
   );
 };
-
 export default ChatProvider;

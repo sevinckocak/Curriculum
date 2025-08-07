@@ -19,5 +19,7 @@ export type ChatContextType = {
   playMessages: (chatId: number) => void;
   models: Model[];
   referencesByTopic: Record<number, Reference[]>;
+  selectedTopicIds: number[];
+ setSelectedTopicIds: (ids: number[] | ((prevIds: number[]) => number[])) => void;
   
 };
