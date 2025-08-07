@@ -1,7 +1,9 @@
 import { createContext, useContext } from "react";
 import type { ChatContextType } from "./types";
 
-export const ChatContext = createContext<ChatContextType | undefined>(undefined);
+export const ChatContext = createContext<ChatContextType | undefined>(
+  undefined
+);
 
 export const useChatContext = () => {
   const context = useContext(ChatContext);

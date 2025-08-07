@@ -3,7 +3,7 @@ import {
   type ReactNode,
   type ReactElement,
   useCallback,
-  useEffect, 
+  useEffect,
 } from "react";
 import { ChatContext } from "./chat-context";
 import {

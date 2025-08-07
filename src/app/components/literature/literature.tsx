@@ -39,8 +39,13 @@ const Literature = () => {
       ) : (
         <div className="space-y-4 max-h-[calc(100vh-10rem)] overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-transparent hover:scrollbar-thumb-zinc-600">
           {filteredReferences.map((ref) => (
-            <div key={ref.id} className="p-4 bg-zinc-800 rounded-xl shadow-md border border-zinc-700">
-              <h3 className="font-semibold text-zinc-100 leading-tight mb-1">{ref.title}</h3>
+            <div
+              key={ref.id}
+              className="p-4 bg-zinc-800 rounded-xl shadow-md border border-zinc-700"
+            >
+              <h3 className="font-semibold text-zinc-100 leading-tight mb-1">
+                {ref.title}
+              </h3>
               <p className="text-sm text-zinc-400 mb-1">{ref.authors}</p>
               <p className="text-xs text-zinc-500 mb-2">
                 {ref.journal} ({ref.year})

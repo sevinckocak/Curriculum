@@ -7,7 +7,6 @@ import Header from "../../components/header/header";
 import Literature from "../../components/literature/literature";
 import Content from "../../components/content";
 
-
 const CurriculumChat = () => {
   const { chatId } = useParams();
   const { setTopic, topics, openLiterature, openHistory } = useChatContext();

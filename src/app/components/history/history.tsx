@@ -4,11 +4,12 @@ import { Link } from "react-router-dom";
 import { format } from "date-fns";
 
 const HistoryPanel = () => {
-  const { curriculumChats, topic } = useChatContext();
+  const { curriculumChats, topics } = useChatContext();
 
-  const filteredChats = topic
-    ? curriculumChats.filter((chat) => chat.topic.id === topic.id)
-    : [];
+  const chatsByTopic = topics.map((t) => ({
+    topic: t,
+    chats: curriculumChats.filter((chat) => chat.topic.id === t.id),
+  }));
 
   return (
     <aside
@@ -20,31 +21,42 @@ const HistoryPanel = () => {
         <h2 className="text-xl font-bold text-zinc-100">History</h2>
       </div>
 
-      <div className="p-4 overflow-y-auto h-[calc(100vh-4rem)]">
-        {filteredChats.length === 0 ? (
+      <div className="p-4 overflow-y-auto h-[calc(100vh-4rem)] space-y-6">
+        {chatsByTopic.every((t) => t.chats.length === 0) ? (
           <p className="text-zinc-500 text-center mt-8">
-            Henüz bu konuyla ilgili geçmiş sohbetiniz bulunmuyor.
+            Henüz hiçbir konuya ait geçmiş sohbetiniz bulunmuyor.
           </p>
         ) : (
-          <ul className="space-y-2">
-            {filteredChats
-              .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
-              .map((chat) => (
-                <li key={chat.id}>
-                  <Link
-                    to={`/chat/${chat.id}`}
-                    className="block p-3 rounded-lg hover:bg-zinc-800 transition-colors duration-200"
-                  >
-                    <div className="font-semibold text-zinc-100">
-                      {chat.title}
-                    </div>
-                    <div className="text-xs text-zinc-400 mt-1">
-                      {format(chat.updatedAt, "dd/MM/yyyy HH:mm")}
-                    </div>
-                  </Link>
-                </li>
-              ))}
-          </ul>
+          chatsByTopic.map(({ topic, chats }) =>
+            chats.length > 0 ? (
+              <div key={topic.id}>
+                <h3 className="text-lg font-semibold text-zinc-300 mb-2">
+                  {topic.name}
+                </h3>
+                <ul className="space-y-2">
+                  {chats
+                    .sort(
+                      (a, b) => b.updatedAt.getTime() - a.updatedAt.getTime()
+                    )
+                    .map((chat) => (
+                      <li key={chat.id}>
+                        <Link
+                          to={`/chat/${chat.id}`}
+                          className="block p-3 rounded-lg hover:bg-zinc-800 transition-colors duration-200"
+                        >
+                          <div className="font-semibold text-zinc-100">
+                            {chat.title}
+                          </div>
+                          <div className="text-xs text-zinc-400 mt-1">
+                            {format(chat.updatedAt, "dd/MM/yyyy HH:mm")}
+                          </div>
+                        </Link>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            ) : null
+          )
         )}
       </div>
     </aside>
