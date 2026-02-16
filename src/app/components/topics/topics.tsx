@@ -23,7 +23,7 @@ const Topics = () => {
     if (!val) return;
     setSelected(val);
     setTopic(val);
-    navigate(`/chat/${val.id}/info`);
+    navigate(`/chat/${val.id}`);
   };
   const handleClose = () => {};
   return (

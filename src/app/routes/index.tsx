@@ -13,6 +13,7 @@ const Routers = () => {
           <Route path="info" element={<ChatInfo />} />
         </Route>
       </Route>
+      <Route path="*" element={<div>Not Found</div>} />
     </Routes>
   );
 };
